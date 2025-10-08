@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Common Uses of jQuery</title>
+
+	<!-- Local jQuery file (place jquery.min.js in the same folder) -->
+	<script src="jquery.min.js"></script>
+
+	<!-- Fallback to CDN if local file fails to load -->
+	<script>
+		if (typeof jQuery === 'undefined') {
+			document.write('\x3Cscript src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJ+Y3D4Yz6v2Gk3Q5Z5bYl+6a8Z+q2Q5Y5Y3s=" crossorigin="anonymous">\x3C/script>');
+		}
+	</script>
+
+	<!-- Anchor links for jQuery Validation plugin docs and download -->
+	<link rel="author" href="https://jqueryvalidation.org/" />
+	<!-- You can also include a script tag for the plugin later in the body or download it locally -->
+</head>
+<body>
+
+	<h1>Common Uses of jQuery</h1>
+
+	<p id="summary">jQuery is commonly used for DOM manipulation, event handling, simplifying AJAX calls, animation effects, and cross-browser compatibility. It provides a concise API that speeds up development and reduces repetitive code when interacting with web page elements.</p>
+
+	<nav>
+		<ul>
+			<li><a href="https://jquery.com/">Official jQuery website</a></li>
+			<li><a href="https://jqueryvalidation.org/">jQuery Validation plugin docs</a></li>
+			<li><a href="https://cdnjs.com/libraries/jquery-validate">jQuery Validation on CDNJS</a></li>
+		</ul>
+	</nav>
+
+	<form id="contactForm" action="#" method="post" novalidate>
+		<div>
+			<label for="name">Name</label>
+			<input type="text" id="name" name="name" required aria-required="true">
+		</div>
+		<div>
+			<label for="email">Email</label>
+			<input type="email" id="email" name="email" required aria-required="true">
+		</div>
+		<div>
+			<label for="message">Message</label>
+			<textarea id="message" name="message" required aria-required="true"></textarea>
+		</div>
+		<div>
+			<button type="submit">Submit</button>
+		</div>
+	</form>
+
+	<!-- jQuery Validation plugin from CDN as a fallback if plugin not local -->
+	<script>
+		// Load the validation plugin from CDN if $.validator is not present
+		(function(){
+			function loadValidationPlugin(){
+				var script = document.createElement('script');
+				script.src = 'https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js';
+				script.crossOrigin = 'anonymous';
+				document.head.appendChild(script);
+			}
+
+			if (typeof jQuery === 'undefined') {
+				// Wait until jQuery loads from CDN fallback, then load validation plugin
+				var checkJQ = setInterval(function(){
+					if (typeof jQuery !== 'undefined'){
+						clearInterval(checkJQ);
+						if (typeof jQuery.validator === 'undefined') loadValidationPlugin();
+					}
+				}, 50);
+				// Also set a timeout to try loading validation plugin directly after a short delay
+				setTimeout(function(){ if (typeof jQuery !== 'undefined' && typeof jQuery.validator === 'undefined') loadValidationPlugin(); }, 2000);
+			} else {
+				if (typeof jQuery.validator === 'undefined') loadValidationPlugin();
+			}
+		})();
+	</script>
+
+	<script>
+		// When DOM is ready, change the summary paragraph color and initialize validation
+		(function($){
+			$(function(){
+				// Change the text color of the summary paragraph
+				$('#summary').css('color', '#2a7ae2');
+
+				// Initialize jQuery Validation when plugin is available
+				function initValidation(){
+					if ($.validator){
+						$('#contactForm').validate({
+							rules: {
+								name: { required: true },
+								email: { required: true, email: true },
+								message: { required: true }
+							},
+							messages: {
+								name: 'Please enter your name.',
+								email: 'Please enter a valid email address.',
+								message: 'Please enter a message.'
+							},
+							errorElement: 'div',
+							errorPlacement: function(error, element){
+								error.css({color: 'red', 'margin-top': '4px'});
+								error.insertAfter(element);
+							},
+							submitHandler: function(form){
+								// For demo purposes, prevent actual submission and show an alert
+								alert('Form is valid and would be submitted.');
+								return false;
+							}
+						});
+					} else {
+						// If validator not yet loaded, poll for it briefly
+						var tries = 0;
+						var iv = setInterval(function(){
+							if ($.validator){ clearInterval(iv); initValidation(); }
+							if (++tries > 40){ clearInterval(iv); }
+						}, 100);
+					}
+				}
+
+				initValidation();
+			});
+		})(window.jQuery || window.$);
+	</script>
+
+</body>
+</html>
